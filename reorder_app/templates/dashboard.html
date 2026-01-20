@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col">
+        <h2 class="fw-bold">My Reorder Schedule</h2>
+        <p class="text-muted">Tracking your essentials automatically tracking using predictive logic.</p>
+    </div>
+    <div class="col-auto">
+        <a href="{% url 'add_product' %}" class="btn btn-primary">+ Add New Product</a>
+    </div>
+</div>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Product Name</th>
+                    <th>Frequency</th>
+                    <th>Last Ordered</th>
+                    <th>Predicted Delivery</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td><strong>{{ product.name }}</strong></td>
+                    <td>{{ product.get_frequency_days_display }}</td>
+                    <td>{{ product.last_ordered_date }}</td>
+                    <td>{{ product.next_reorder_date }}</td>
+                    <td>
+                        {% if product.next_reorder_date <= today %}
+                            <span class="badge bg-danger">Due Now!</span>
+                        {% else %}
+                            <span class="badge bg-success">Scheduled</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="btn-group">
+                            <a href="{{ product.link }}" target="_blank" class="btn btn-sm btn-success">Buy Now</a>
+                            <a href="{% url 'delete_product' product.pk %}" class="btn btn-sm btn-outline-secondary">Remove</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5">
+                        <p class="text-muted">No products added yet. Start by adding your first item!</p>
+                        <a href="{% url 'add_product' %}" class="btn btn-primary btn-sm">Add Product</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
